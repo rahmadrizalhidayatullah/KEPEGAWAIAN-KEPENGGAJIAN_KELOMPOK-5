@@ -1,8 +1,9 @@
-# judul = sistem penggajian karyawan
+
 pegawai = [
     {
         "id": "0001",
         "nama": "nana",
+        "ttl": "Bangkalan, 12 Mei 2002",
         "jabatan": "admin",
         "username": "nana",
         "password": "nana123",
@@ -12,6 +13,7 @@ pegawai = [
     {
         "id": "0002",
         "nama": "asep",
+        "ttl": "Surabaya, 15 Juni 2004",
         "jabatan": "staff",
         "username": "asep",
         "password": "asep123",
@@ -21,6 +23,7 @@ pegawai = [
     {
         "id": "0003",
         "nama": "joko",
+        "ttl": "Sidoarjo, 20 Juli 2006",
         "jabatan": "staff",
         "username": "joko",
         "password": "joko123",
@@ -30,6 +33,7 @@ pegawai = [
     {
         "id": "0004",
         "nama": "budi",
+        "ttl": "Bangkalan, 10 Agustus 2003",
         "jabatan": "ob",
         "username": "budi",
         "password": "budi123",
@@ -73,10 +77,14 @@ def input_nama():
         nama = input("Masukkan nama pegawai: ")
         if nama == "":
             print("Nama tidak boleh kosong!")
-        elif not all(huruf.isalpha() or huruf.isspace() for huruf in nama):
-            print("Nama hanya boleh berisi huruf dan spasi!")
+        elif not all(huruf.isalpha() or huruf for huruf in nama):
+            print("Nama hanya boleh berisi huruf ")
         else:
             return nama
+
+
+def input_ttl():
+    return input_teks("Masukkan TTL (Tempat, Tanggal Lahir): ")
 
 
 def input_id():
@@ -138,7 +146,7 @@ def input_username(username_lama=None):
         if username == "":
             print("Username tidak boleh kosong!")
             continue
-        if any(spasi.isspace() for spasi in username):
+        if any(huruf.isspace() for huruf in username):
             print("Username tidak boleh mengandung spasi!")
             continue
 
@@ -226,7 +234,9 @@ def validasi_hierarki_gaji(daftar_pegawai, target=None,
 
 
 def login():
-    print("\n========== LOGIN SISTEM ==========")
+
+    print("\n==== sistem penggajian karyawan =====")
+    print("\n    LOGIN SISTEM     ")
     while True:
         username = input("Username: ")
         password = input("Password: ")
@@ -252,6 +262,7 @@ def tambah_pegawai():
     print("\n=== TAMBAH DATA KARYAWAN ===")
     id_pegawai = input_id()
     nama = input_nama()
+    ttl = input_ttl()
     jabatan = input_jabatan()
 
     print("\n=== BUAT AKUN LOGIN KARYAWAN ===")
@@ -262,6 +273,7 @@ def tambah_pegawai():
     data_baru = {
         "id": id_pegawai,
         "nama": nama,
+        "ttl": ttl,
         "jabatan": jabatan,
         "username": username,
         "password": password,
@@ -290,6 +302,7 @@ def tampilkan_semua_pegawai():
         print("--------------------------------")
         print("ID Pegawai  :", data["id"])
         print("Nama        :", data["nama"])
+        print("TTL         :", data["ttl"])
         print("Role        :", data["jabatan"].title())
         print("Username    :", data["username"])
         print("Gaji Pokok  :", rupiah(data["gaji_pokok"]))
@@ -321,20 +334,25 @@ def ubah_pegawai():
     while True:
         print("\nData yang ingin diubah:")
         print("1. Nama")
-        print("2. Role/Jabatan")
-        print("3. Gaji pokok")
-        print("4. Tunjangan")
-        print("5. Username")
-        print("6. Password")
-        print("7. Kembali")
+        print("2. TTL")
+        print("3. Role/Jabatan")
+        print("4. Gaji pokok")
+        print("5. Tunjangan")
+        print("6. Username")
+        print("7. Password")
+        print("8. Kembali")
 
-        pilihan = input("Pilih perubahan (1-7): ")
+        pilihan = input("Pilih perubahan (1-8): ")
 
         if pilihan == "1":
             data["nama"] = input_nama()
             print("Nama berhasil diubah!")
 
         elif pilihan == "2":
+            data["ttl"] = input_ttl()
+            print("TTL berhasil diubah!")
+
+        elif pilihan == "3":
             role_baru = input_jabatan()
 
             jumlah_admin = sum(1 for item in pegawai
@@ -355,7 +373,7 @@ def ubah_pegawai():
                 print(pesan)
                 print("Role tidak jadi diubah.")
 
-        elif pilihan == "3":
+        elif pilihan == "4":
             nilai_baru = input_angka("Masukkan gaji pokok baru: Rp ")
             valid, pesan = validasi_hierarki_gaji(
                 pegawai, target=data, gaji_pokok_baru=nilai_baru
@@ -367,7 +385,7 @@ def ubah_pegawai():
                 print(pesan)
                 print("Gaji pokok tidak jadi diubah.")
 
-        elif pilihan == "4":
+        elif pilihan == "5":
             nilai_baru = input_angka("Masukkan tunjangan baru: Rp ")
             valid, pesan = validasi_hierarki_gaji(
                 pegawai, target=data, tunjangan_baru=nilai_baru
@@ -379,19 +397,19 @@ def ubah_pegawai():
                 print(pesan)
                 print("Tunjangan tidak jadi diubah.")
 
-        elif pilihan == "5":
+        elif pilihan == "6":
             data["username"] = input_username(data["username"])
             print("Username berhasil diubah!")
 
-        elif pilihan == "6":
+        elif pilihan == "7":
             data["password"] = input_password()
             print("Password berhasil diubah!")
 
-        elif pilihan == "7":
+        elif pilihan == "8":
             print("Kembali ke menu admin.")
             break
         else:
-            print("Pilihan tidak tersedia! Masukkan angka 1-7.")
+            print("Pilihan tidak tersedia! Masukkan angka 1-8.")
 
 
 def hapus_pegawai():
@@ -418,7 +436,6 @@ def hapus_pegawai():
                 print("Admin terakhir tidak dapat dihapus!")
                 return
 
-
         daftar_sisa = [item for item in pegawai if item is not data]
         valid, pesan = validasi_hierarki_gaji(daftar_sisa)
         if not valid:
@@ -441,6 +458,7 @@ def data_saya(id_pegawai):
         print("\n=== DATA SAYA ===")
         print("ID Pegawai  :", data["id"])
         print("Nama        :", data["nama"])
+        print("TTL         :", data["ttl"])
         print("Role        :", data["jabatan"].title())
         print("Gaji Pokok  :", rupiah(data["gaji_pokok"]))
         print("Tunjangan   :", rupiah(data["tunjangan"]))
@@ -490,7 +508,7 @@ def menu_admin():
         print("2. Tampilkan karyawan (Read)")
         print("3. Ubah data karyawan (Update)")
         print("4. Hapus karyawan (Delete)")
-        print("5. Cetak slip gaji")
+        print("5. Lihat slip gaji")
         print("6. Logout")
 
         pilihan = input("Pilih menu (1-6): ")
